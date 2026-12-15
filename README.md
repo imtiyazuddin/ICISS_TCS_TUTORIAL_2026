@@ -119,4 +119,4 @@ Burges) is downloaded by `setup/get_data.py` and is made available under the Cre
 Attribution-Share Alike 3.0 license. The notebooks build on OpenFHE (openfhe.org) and MP-SPDZ (Keller, ACM CCS 2020);
 the papers behind each method are cited where the method appears.
 
-Session 3 (federated learning, Delton Antony) has its own material.
+
