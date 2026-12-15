@@ -1,0 +1,21 @@
+sfix.set_precision(16, 31)
+from Compiler import ml
+
+import os
+import numpy as np
+d = np.load(os.environ['PPML_ROOT'] + '/models/L1_ridge.npz')
+Xtr, ytr = d['X_train'], d['y_train']
+parts = [d['owner0'], d['owner1'], d['owner2']]
+X = sfix.input_tensor_via(0, Xtr[parts[0]])
+Y = sfix.input_tensor_via(0, ytr[parts[0]].reshape(-1, 1))
+for p in (1, 2):          # each owner inputs its own rows
+    X = X.concat(sfix.input_tensor_via(p, Xtr[parts[p]]))
+    Y = Y.concat(sfix.input_tensor_via(p, ytr[parts[p]].reshape(-1, 1)))
+y = sfix.Array(len(Xtr))
+y.assign_vector(Y.get_vector())
+
+epochs = int(program.args[1]) if len(program.args) > 1 else 20
+lin = ml.SGDLinear(epochs, 16, program)   # sfix(16, 31)
+lin.fit(X, y)
+Xte = sfix.input_tensor_via(0, d['X_test'])
+print_ln('ppml:pred %s', lin.predict(Xte).reveal())

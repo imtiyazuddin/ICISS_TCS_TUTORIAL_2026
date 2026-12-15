@@ -1,0 +1,19 @@
+# ICISS 2026 tutorial: Python packages for both lanes. Install them inside the tutorial's virtual environment
+# (INSTALL.md, steps 2 and 3):
+#   python3 -m venv env && source env/bin/activate
+#   pip install -r requirements.txt          (bash setup/install.sh does this and everything listed below)
+numpy>=1.26,<3
+scipy>=1.11
+scikit-learn>=1.4
+matplotlib>=3.8
+pandas>=2.1
+ipywidgets>=8.1
+ipykernel>=6.29
+jupyterlab>=4.2
+nbconvert>=7.16
+
+# OpenFHE (FHE lane) is installed separately, because each wheel matches one Ubuntu release and Python version:
+#   python setup/install_openfhe.py
+#
+# PyTorch, CPU build (MPC lane, L4 and L5 only: ml.layers_from_torch):
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu

@@ -1,0 +1,11 @@
+import os
+import numpy as np
+from Compiler import ml
+sfix.set_precision(16, 31)
+d = np.load(os.environ['PPML_ROOT'] + '/models/L2_logistic.npz')
+X = sfix.input_tensor_via(0, d['X_train'])
+y = sint.input_tensor_via(0, d['y_train'])
+Xte = sfix.input_tensor_via(0, d['X_test'])
+log = ml.SGDLogistic(int(program.args[1]), 2, program)
+log.fit(X, y)       # 'approx' in args: three-piece sigmoid
+print_ln('ppml:proba %s', log.predict_proba(Xte).reveal())

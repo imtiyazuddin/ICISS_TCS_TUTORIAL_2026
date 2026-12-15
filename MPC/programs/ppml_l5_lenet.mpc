@@ -1,0 +1,14 @@
+import os
+import numpy as np
+import torch
+from Compiler import ml
+sfix.set_precision(16, 31)
+d = np.load(os.environ['PPML_ROOT'] + '/models/L5_cnn.npz')
+n = int(program.args[1])
+net = torch.load(os.environ['PPML_ROOT'] + '/models/L5_lenet.pt', weights_only=False)
+X = sfix.input_tensor_via(1, d['X_test'][:n].reshape(n, 28, 28))
+Y = sint.input_tensor_via(0, d['y_test'][:n], one_hot=True)
+layers = ml.layers_from_torch(net, X.shape, n, input_via=0)
+opt = ml.Optimizer(layers)
+n_ok, _ = opt.reveal_correctness(X, Y, n, running=True)
+print_ln('ppml:correct %s', n_ok)

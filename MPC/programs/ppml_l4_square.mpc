@@ -1,0 +1,15 @@
+import os
+import numpy as np
+sfix.set_precision(16, 31)
+d = np.load(os.environ['PPML_ROOT'] + '/models/L4_mlp.npz')
+n = int(program.args[1])
+X = sfix.input_tensor_via(1, d['X_test'][:n])      # client
+W1T = sfix.input_tensor_via(0, d['W1_square'].T)  # model owner
+B1 = sfix.input_tensor_via(0, np.tile(d['b1_square'], (n, 1)))
+W2T = sfix.input_tensor_via(0, d['W2_square'].T)
+B2 = sfix.input_tensor_via(0, np.tile(d['b2_square'], (n, 1)))
+H = X.dot(W1T)                  # local products, one truncation
+h = H.get_vector() + B1.get_vector()
+H.assign_vector(h * h)          # x^2: one product, no comparison
+O = H.dot(W2T)
+print_ln('ppml:logits %s', (O.get_vector() + B2.get_vector()).reveal())

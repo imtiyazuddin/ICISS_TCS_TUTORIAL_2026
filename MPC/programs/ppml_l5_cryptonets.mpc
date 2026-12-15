@@ -1,0 +1,15 @@
+import os
+import numpy as np
+sfix.set_precision(16, 31)
+d = np.load(os.environ['PPML_ROOT'] + '/models/L5_cnn.npz')
+n = int(program.args[1])
+X = sfix.input_tensor_via(1, d['X_test'][:n])                 # client
+def dense(A, W, b, owner=0):                                  # model owner inputs W and b
+    out = A.dot(sfix.input_tensor_via(owner, W.T))
+    return out, out.get_vector() + sfix.input_tensor_via(owner, np.tile(b, (n, 1))).get_vector()
+H, h = dense(X, d['Wc'], d['bc'])
+H.assign_vector(h * h)
+H2, h2 = dense(H, d['W1'], d['b1'])
+H2.assign_vector(h2 * h2)
+O, o = dense(H2, d['W2'], d['b2'])
+print_ln('ppml:logits %s', o.reveal())

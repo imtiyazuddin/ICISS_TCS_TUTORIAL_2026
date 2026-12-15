@@ -1,0 +1,17 @@
+import numpy as np
+from Compiler import ml
+sfix.set_precision(16, 31)
+n, op = int(program.args[1]), program.args[2]
+xs = np.linspace(-16, 16, n)
+v = sfix.input_tensor_via(0, xs).get_vector()
+if op == 'mul':
+    r = v * v                    # one round, one truncation
+elif op == 'ltz':
+    r = v < 0                    # bit decomposition
+elif op == 'relu':
+    r = (v > 0).if_else(v, 0)    # comparison, then a product
+elif op == 'sigmoid':
+    r = ml.sigmoid(v)            # exponential and division
+elif op == 'sigmoid3':           # three pieces, two comparisons
+    r = (v < -0.5).if_else(0, (v > 0.5).if_else(1, v + 0.5))
+print_ln('ppml:out %s', r.reveal())

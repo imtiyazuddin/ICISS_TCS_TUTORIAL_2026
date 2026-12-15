@@ -1,0 +1,41 @@
+sfix.set_precision(24, 43)
+
+import os
+import numpy as np
+d = np.load(os.environ['PPML_ROOT'] + '/models/L1_ridge.npz')
+Xtr, ytr = d['X_train'], d['y_train']
+parts = [d['owner0'], d['owner1'], d['owner2']]
+X = sfix.input_tensor_via(0, Xtr[parts[0]])
+Y = sfix.input_tensor_via(0, ytr[parts[0]].reshape(-1, 1))
+for p in (1, 2):          # each owner inputs its own rows
+    X = X.concat(sfix.input_tensor_via(p, Xtr[parts[p]]))
+    Y = Y.concat(sfix.input_tensor_via(p, ytr[parts[p]].reshape(-1, 1)))
+y = sfix.Array(len(Xtr))
+y.assign_vector(Y.get_vector())
+
+n, dd = len(Xtr), Xtr.shape[1]
+XT = X.transpose()
+G = [[None] * dd for _ in range(dd)]
+for i in range(dd):                               # (X^T X + I) / n on shares; never revealed
+    for j in range(i, dd):
+        v = sfix.dot_product(XT[i], XT[j]) * (1.0 / n)
+        if i == j:
+            v = v + 1.0 / n
+        G[i][j] = v
+        G[j][i] = v
+b = [sfix.dot_product(XT[i], y) * (1.0 / n) for i in range(dd)]
+w = [sfix(0) for _ in range(dd)]
+r, p = list(b), list(b)
+rr = sum(ri * ri for ri in r)
+for it in range(dd + 1):                          # conjugate gradient, unrolled at compile time
+    Ap = [sum(G[i][j] * p[j] for j in range(dd))
+          for i in range(dd)]
+    alpha = rr / sum(p[i] * Ap[i] for i in range(dd))
+    w = [w[i] + alpha * p[i] for i in range(dd)]
+    r = [r[i] - alpha * Ap[i] for i in range(dd)]
+    rr_new = sum(ri * ri for ri in r)
+    beta = rr_new / rr
+    p = [r[i] + beta * p[i] for i in range(dd)]
+    rr = rr_new
+for i in range(dd):
+    print_ln('ppml:w%s %s', i, w[i].reveal())

@@ -1,0 +1,8 @@
+a = sint.get_input_from(0)   # Alice
+b = sint.get_input_from(1)   # Bob
+c = sint.get_input_from(2)   # Carol
+ab, ac, bc = a > b, a > c, b > c   # exact
+wb = (1 - ab) * bc           # Bob wins
+wc = (1 - ac) * (1 - bc)     # Carol wins
+w = wb + 2 * wc              # 0 Alice, 1 Bob, 2 Carol
+print_ln('ppml:winner %s', w.reveal())

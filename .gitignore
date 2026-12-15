@@ -1,0 +1,15 @@
+# Created by the installation (INSTALL.md): the virtual environment and MP-SPDZ
+env/
+tools/
+
+# Written while the notebooks run
+executed/
+data/*.npz
+data/*.part
+models/*
+!models/README.md
+results/*
+!results/README.md
+MPC/programs/Player-Data/
+__pycache__/
+.ipynb_checkpoints/
